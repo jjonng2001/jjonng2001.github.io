@@ -15,7 +15,7 @@
       --accent: #2563eb;
       --accent-soft: #dbeafe;
       --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-      --radius: 18px;
+      --radius: 24px;
     }
 
     * {
@@ -43,8 +43,8 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 16px;
-      margin-bottom: 24px;
+      gap: 14px;
+      margin-bottom: 22px;
     }
 
     .title-area h1 {
@@ -60,46 +60,40 @@
       margin-top: 4px;
     }
 
-    .clock-pill {
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 10px 14px;
       border-radius: 999px;
-      font-size: 13px;
+      padding: 9px 13px;
+      font-size: 12.5px;
       color: var(--muted);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
       white-space: nowrap;
     }
 
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 20px;
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      margin-right: 6px;
+      vertical-align: middle;
+      flex-shrink: 0;
     }
 
-    .search-box {
-      flex: 1 1 240px;
-      position: relative;
-    }
-
-    .search-box input {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 15px;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .search-box input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
+    .dot.green { background: #10b981; }
+    .dot.amber { background: #f59e0b; }
+    .dot.red { background: #ef4444; }
 
     .btn {
       border: none;
@@ -107,22 +101,19 @@
       border-radius: 14px;
       padding: 12px 16px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       transition: transform 0.1s ease, background 0.15s ease;
+      font-family: inherit;
     }
 
-    .btn:active {
-      transform: scale(0.98);
-    }
+    .btn:active { transform: scale(0.98); }
 
     .btn-primary {
       background: var(--accent);
       color: #fff;
     }
 
-    .btn-primary:hover {
-      background: #1d4ed8;
-    }
+    .btn-primary:hover { background: #1d4ed8; }
 
     .btn-ghost {
       background: var(--surface);
@@ -143,58 +134,26 @@
       margin-bottom: 18px;
     }
 
-    .notice.hide {
-      display: none;
-    }
+    .notice.hide { display: none; }
 
-    .tabs {
+    .crumbs {
       display: flex;
+      align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 22px;
+      margin-bottom: 16px;
     }
 
-    .tab {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
+    .crumbs.hide { display: none; }
 
-    .tab.active {
-      background: var(--text);
-      color: #fff;
-      border-color: var(--text);
-    }
-
-    .folder {
-      margin-bottom: 28px;
-    }
-
-    .folder-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      padding: 0 2px;
-    }
-
-    .folder-title {
+    .crumb-title {
       font-size: 18px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      font-weight: 800;
     }
 
-    .folder-count {
+    .crumb-count {
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--muted);
       background: var(--surface);
       border: 1px solid var(--border);
@@ -202,102 +161,132 @@
       border-radius: 999px;
     }
 
-    .grid {
+    .tile-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
       gap: 14px;
     }
 
-    .card {
+    .tile {
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius);
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
+      align-items: center;
+      justify-content: center;
       gap: 10px;
+      padding: 16px;
+      text-align: center;
       text-decoration: none;
       color: inherit;
       position: relative;
-      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
     }
 
-    .card:hover {
-      transform: translateY(-2px);
+    .tile:hover {
+      transform: translateY(-3px);
       border-color: #cbd5e1;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.10);
     }
 
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    .tile:active { transform: scale(0.98); }
 
-    .card-top-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .icon-badge {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
+    .tile-icon {
+      width: 76px;
+      height: 76px;
+      border-radius: 22px;
       background: var(--surface-soft);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
+      font-size: 38px;
       flex-shrink: 0;
     }
 
-    .tag {
-      font-size: 11px;
+    .tile-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      word-break: break-word;
+    }
+
+    .tile-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.35;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tile-folder {
+      background: linear-gradient(150deg, #eaf2ff 0%, #ffffff 72%);
+      border-color: #d6e2fb;
+    }
+
+    .tile-folder .tile-icon { background: #dbeafe; }
+
+    .tile-add {
+      border: 2px dashed #cbd5e1;
+      background: rgba(255, 255, 255, 0.55);
+      box-shadow: none;
+    }
+
+    .tile-add:hover {
+      background: #ffffff;
+      box-shadow: var(--shadow);
+    }
+
+    .tile-add .tile-icon {
+      background: transparent;
+      font-size: 34px;
+      color: var(--muted);
+    }
+
+    .tile-add .tile-title { color: var(--muted); font-size: 15px; }
+
+    .tile-badge {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 4px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
-      white-space: nowrap;
     }
 
-    .card h3 {
-      font-size: 17px;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    .card p {
-      font-size: 13.5px;
-      color: var(--muted);
-      flex: 1;
-    }
-
-    .card-url {
-      font-size: 12px;
-      color: #8a96ad;
-      word-break: break-all;
-    }
-
-    .delete-btn {
+    .tile-del {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
       background: #fee2e2;
       color: #b91c1c;
-      border: none;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 8px;
+      font-weight: 800;
       cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
     }
+
+    .tile-del:hover { background: #fecaca; }
 
     .empty-card {
       background: rgba(255, 255, 255, 0.72);
       border: 1.5px dashed #cbd5e1;
       border-radius: var(--radius);
-      padding: 24px 18px;
+      padding: 28px 18px;
       color: var(--muted);
       font-size: 14px;
       text-align: center;
@@ -316,28 +305,6 @@
       gap: 10px;
       font-size: 13px;
       color: var(--muted);
-    }
-
-    .dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #f59e0b;
-      margin-right: 6px;
-      vertical-align: middle;
-    }
-
-    .dot.green {
-      background: #10b981;
-    }
-
-    .dot.amber {
-      background: #f59e0b;
-    }
-
-    .dot.red {
-      background: #ef4444;
     }
 
     dialog {
@@ -359,9 +326,7 @@
       margin-bottom: 14px;
     }
 
-    .field {
-      margin-bottom: 12px;
-    }
+    .field { margin-bottom: 12px; }
 
     .field label {
       display: block;
@@ -378,6 +343,8 @@
       border-radius: 10px;
       border: 1px solid var(--border);
       font-size: 14px;
+      background: #fff;
+      color: var(--text);
     }
 
     .dialog-actions {
@@ -387,13 +354,19 @@
       margin-top: 16px;
     }
 
-    @media (max-width: 600px) {
-      .title-area h1 {
-        font-size: 24px;
+    @media (max-width: 640px) {
+      .title-area h1 { font-size: 24px; }
+      .top-actions { width: 100%; justify-content: space-between; }
+      .tile-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
       }
-      .grid {
-        grid-template-columns: 1fr;
+      .tile-icon {
+        width: 64px;
+        height: 64px;
+        font-size: 32px;
       }
+      .tile-title { font-size: 15.5px; }
     }
   </style>
 </head>
@@ -402,24 +375,20 @@
     <header>
       <div class="title-area">
         <h1>태종님의 개인 허브</h1>
-        <p>자주 찾는 사이트, 직접 만든 게임과 프로그램을 한곳에서 모아 보는 공간</p>
+        <p>자주 쓰는 사이트와 게임 바로가기를 네모 타일로 한눈에</p>
       </div>
-      <div class="clock-pill" id="clock">불러오는 중...</div>
+      <div class="top-actions">
+        <span class="conn-pill"><span class="dot amber" id="connDot"></span><span id="connText">Firebase 연결 중...</span></span>
+        <button class="btn btn-primary" id="openAddBtn" type="button">+ 바로가기 추가</button>
+      </div>
     </header>
-
-    <div class="toolbar">
-      <div class="search-box">
-        <input id="searchInput" type="search" placeholder="폴더나 사이트 이름을 검색해 보세요 (예: 홈택스, 국세청)" />
-      </div>
-      <button class="btn btn-primary" id="openAddBtn" type="button">+ 항목 추가</button>
-    </div>
 
     <div class="notice hide" id="dbNotice" role="status">
       <span>⚠️</span>
-      <span id="dbNoticeText">Firebase에 연결하지 못해 이 브라우저에만 항목이 임시 저장되고 있어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.</span>
+      <span id="dbNoticeText">Firebase에 연결하지 못해 이 브라우저에만 바로가기가 임시 저장되고 있어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.</span>
     </div>
 
-    <div class="tabs" id="tabs"></div>
+    <div class="crumbs hide" id="crumbs"></div>
 
     <main id="content"></main>
 
@@ -431,15 +400,7 @@
 
   <dialog id="addDialog">
     <form method="dialog" id="addForm">
-      <h2>새 항목 추가</h2>
-      <div class="field">
-        <label for="itemFolder">폴더</label>
-        <select id="itemFolder">
-          <option value="sites">사이트</option>
-          <option value="games">게임</option>
-          <option value="programs">프로그램</option>
-        </select>
-      </div>
+      <h2>바로가기 추가</h2>
       <div class="field">
         <label for="itemTitle">이름</label>
         <input id="itemTitle" type="text" required placeholder="예: 정부24" />
@@ -450,7 +411,14 @@
       </div>
       <div class="field">
         <label for="itemDesc">설명 (선택)</label>
-        <input id="itemDesc" type="text" placeholder="간단한 메모나 용도" />
+        <input id="itemDesc" type="text" placeholder="짧은 메모나 용도" />
+      </div>
+      <div class="field">
+        <label for="itemFolder">위치</label>
+        <select id="itemFolder">
+          <option value="root">메인 화면</option>
+          <option value="sites">📁 사이트 폴더</option>
+        </select>
       </div>
       <div class="dialog-actions">
         <button class="btn btn-ghost" type="button" id="cancelAddBtn">취소</button>
@@ -461,8 +429,8 @@
 
   <script>
     (function () {
-      const DEFAULT_FOLDERS = [
-        {
+      const FOLDERS = {
+        sites: {
           id: "sites",
           name: "사이트",
           icon: "📁",
@@ -472,7 +440,7 @@
               title: "홈택스",
               icon: "🧾",
               tag: "세무 · 신고",
-              desc: "연말정산, 종합소득세·부가가치세 신고, 현금영수증, 세금 납부, 민원증명 발급",
+              desc: "연말정산, 종합소득세·부가가치세 신고, 현금영수증, 세금 납부",
               url: "https://www.hometax.go.kr"
             },
             {
@@ -480,60 +448,35 @@
               title: "국세청",
               icon: "🏛️",
               tag: "공식 기관",
-              desc: "국세정보, 국세통계, 성실신고 지원 및 세무 안내 (국세상담센터 126)",
+              desc: "국세정보, 국세통계, 세무 안내 (국세상담센터 126)",
               url: "https://www.nts.go.kr"
             }
           ]
-        },
+        }
+      };
+
+      const ROOT_TILES = [
         {
-          id: "games",
-          name: "게임",
-          icon: "🎮",
-          items: [
-            {
-              id: "snake",
-              title: "스네이크 게임",
-              icon: "🐍",
-              tag: "게임",
-              desc: "PC 방향키·모바일 터치 지원, DB 최고 기록 랭킹",
-              url: "./games/snake.html",
-              internal: true
-            }
-          ]
-        },
-        {
-          id: "programs",
-          name: "프로그램",
-          icon: "🧰",
-          items: [
-            {
-              id: "memo",
-              title: "클라우드 메모 & 할 일",
-              icon: "📝",
-              tag: "프로그램",
-              desc: "휴대폰·PC 실시간 동기화 메모장 & 체크리스트",
-              url: "./programs/memo.html",
-              internal: true
-            }
-          ]
+          id: "minesweeper",
+          title: "지뢰찾기",
+          icon: "💣",
+          sub: "클래식 지뢰찾기 · 확대·이동 지원",
+          desc: "컴퓨터에 있던 그 지뢰찾기 게임 (확대·축소, 드래그 이동)",
+          url: "./games/minesweeper.html",
+          internal: true
         }
       ];
 
-      const STORAGE_KEY = "jjonng_hub_custom_items_v1";
+      const STORAGE_KEY = "jjonng_hub_shortcuts_v1";
 
       const state = {
         customItems: loadLocalItems(),
-        activeTab: "all",
-        searchQuery: "",
+        currentFolder: null, // null = main, "sites" = 사이트 folder
         mode: "connecting", // connecting | firestore | local
         modeDetail: ""
       };
 
-      // Firestore handlers are injected by the module script below.
-      const remote = {
-        add: null,
-        remove: null
-      };
+      const remote = { add: null, remove: null };
 
       function loadLocalItems() {
         try {
@@ -547,217 +490,251 @@
       function saveLocalItems(items) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        } catch (e) {}
+      }
+
+      function prettyUrl(url) {
+        try {
+          return new URL(url).hostname.replace(/^www\./, "");
         } catch (e) {
-          // storage may be unavailable (private mode); ignore
+          return url;
         }
       }
 
-      function getMergedFolders() {
-        return DEFAULT_FOLDERS.map((folder) => {
-          const added = state.customItems
-            .filter((i) => i.folderId === folder.id)
-            .map((i) => Object.assign({}, i, { custom: true }));
-          return Object.assign({}, folder, { items: folder.items.concat(added) });
-        });
+      function customToTile(item) {
+        return {
+          id: item.id,
+          title: item.title || "이름 없음",
+          icon: item.icon || "🔗",
+          sub: item.desc || prettyUrl(item.url || ""),
+          desc: item.desc || "",
+          url: item.url || "#",
+          internal: false
+        };
       }
 
-      function renderClock() {
-        const now = new Date();
-        const text = now.toLocaleString("ko-KR", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-          weekday: "short",
-          hour: "2-digit",
-          minute: "2-digit"
+      function customInFolder(folderId) {
+        return state.customItems.filter((i) => {
+          const f = i.folderId || "root";
+          return folderId === "root" ? f !== "sites" : f === folderId;
         });
-        document.getElementById("clock").textContent = text;
       }
 
       function renderStatus() {
-        const dot = document.querySelector(".status-bar .dot");
-        const statusEl = document.getElementById("dbStatus");
-        const noticeEl = document.getElementById("dbNotice");
+        const connDot = document.getElementById("connDot");
+        const connText = document.getElementById("connText");
+        const dbStatus = document.getElementById("dbStatus");
+        const notice = document.getElementById("dbNotice");
         const noticeText = document.getElementById("dbNoticeText");
 
-        dot.classList.remove("green", "amber", "red");
+        connDot.classList.remove("green", "amber", "red");
 
         if (state.mode === "firestore") {
-          dot.classList.add("green");
-          statusEl.textContent = "Firebase DB 연결됨 · 실시간 동기화 (jjonng-hub)";
-          noticeEl.classList.add("hide");
+          connDot.classList.add("green");
+          connText.textContent = "Firebase DB 연결됨 · 실시간 동기화 (jjonng-hub)";
+          dbStatus.textContent = "Firebase DB 연결됨 · 실시간 동기화 (jjonng-hub)";
+          notice.classList.add("hide");
         } else if (state.mode === "connecting") {
-          dot.classList.add("amber");
-          statusEl.textContent = "Firebase 연결 중...";
-          noticeEl.classList.add("hide");
+          connDot.classList.add("amber");
+          connText.textContent = "Firebase 연결 중...";
+          dbStatus.textContent = "Firebase 연결 중...";
+          notice.classList.add("hide");
         } else {
-          dot.classList.add("red");
-          statusEl.textContent = "Firebase 연결 실패 · 브라우저 임시 저장 중 (localStorage)";
+          connDot.classList.add("red");
+          connText.textContent = "Firebase 연결 실패 · 임시 저장 중";
+          dbStatus.textContent = "Firebase 연결 실패 · 브라우저 임시 저장 중 (localStorage)";
           noticeText.textContent =
-            "Firebase에 연결하지 못해 이 브라우저에만 항목이 임시 저장되고 있어요." +
+            "Firebase에 연결하지 못해 이 브라우저에만 바로가기가 임시 저장되고 있어요." +
             (state.modeDetail ? " (" + state.modeDetail + ")" : "") +
             " 인터넷 연결을 확인한 뒤 새로고침해 주세요.";
-          noticeEl.classList.remove("hide");
+          notice.classList.remove("hide");
         }
       }
 
-      function renderTabs(folders) {
-        const tabsEl = document.getElementById("tabs");
-        tabsEl.innerHTML = "";
+      function makeTile(tile, opts) {
+        opts = opts || {};
+        const el = document.createElement(opts.folderTile ? "button" : "a");
+        el.className = "tile" + (opts.folderTile ? " tile-folder" : "");
 
-        const allBtn = document.createElement("button");
-        allBtn.type = "button";
-        allBtn.className = "tab" + (state.activeTab === "all" ? " active" : "");
-        allBtn.textContent = "전체 보기";
-        allBtn.onclick = () => {
-          state.activeTab = "all";
-          render();
-        };
-        tabsEl.appendChild(allBtn);
+        if (opts.folderTile) {
+          el.type = "button";
+          el.addEventListener("click", opts.onClick);
+        } else {
+          el.href = tile.url;
+          if (tile.internal) {
+            el.target = "_self";
+          } else {
+            el.target = "_blank";
+            el.rel = "noopener noreferrer";
+          }
+        }
 
-        folders.forEach((folder) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "tab" + (state.activeTab === folder.id ? " active" : "");
-          btn.textContent = folder.icon + " " + folder.name;
-          btn.onclick = () => {
-            state.activeTab = folder.id;
-            render();
-          };
-          tabsEl.appendChild(btn);
-        });
+        if (opts.badge) {
+          const badge = document.createElement("span");
+          badge.className = "tile-badge";
+          badge.textContent = opts.badge;
+          el.appendChild(badge);
+        }
+
+        const icon = document.createElement("div");
+        icon.className = "tile-icon";
+        icon.textContent = tile.icon || "🔗";
+        el.appendChild(icon);
+
+        const title = document.createElement("div");
+        title.className = "tile-title";
+        title.textContent = tile.title;
+        el.appendChild(title);
+
+        if (tile.sub) {
+          const sub = document.createElement("div");
+          sub.className = "tile-sub";
+          sub.textContent = tile.sub;
+          el.appendChild(sub);
+        }
+
+        if (tile.desc) {
+          el.title = tile.title + (tile.desc ? " — " + tile.desc : "");
+        }
+
+        if (opts.onDelete) {
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "tile-del";
+          del.textContent = "✕";
+          del.setAttribute("aria-label", tile.title + " 삭제");
+          del.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            opts.onDelete();
+          });
+          el.appendChild(del);
+        }
+
+        return el;
+      }
+
+      function makeAddTile() {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = "tile tile-add";
+        el.addEventListener("click", () => addDialog.showModal());
+
+        const icon = document.createElement("div");
+        icon.className = "tile-icon";
+        icon.textContent = "＋";
+        el.appendChild(icon);
+
+        const title = document.createElement("div");
+        title.className = "tile-title";
+        title.textContent = "바로가기 추가";
+        el.appendChild(title);
+
+        return el;
+      }
+
+      function openFolder(folderId) {
+        state.currentFolder = folderId;
+        render();
+        window.scrollTo(0, 0);
       }
 
       function render() {
-        const folders = getMergedFolders();
-        renderTabs(folders);
-
         const contentEl = document.getElementById("content");
+        const crumbsEl = document.getElementById("crumbs");
         contentEl.innerHTML = "";
-        const q = state.searchQuery.trim().toLowerCase();
 
-        const visibleFolders =
-          state.activeTab === "all" ? folders : folders.filter((f) => f.id === state.activeTab);
+        const grid = document.createElement("div");
+        grid.className = "tile-grid";
 
-        visibleFolders.forEach((folder) => {
-          const filtered = folder.items.filter((item) => {
-            if (!q) return true;
-            return (
-              folder.name.toLowerCase().includes(q) ||
-              item.title.toLowerCase().includes(q) ||
-              (item.desc || "").toLowerCase().includes(q) ||
-              item.url.toLowerCase().includes(q)
+        if (state.currentFolder === null) {
+          crumbsEl.classList.add("hide");
+          crumbsEl.innerHTML = "";
+
+          const folder = FOLDERS.sites;
+          const folderCount = folder.items.length + customInFolder("sites").length;
+
+          grid.appendChild(
+            makeTile(
+              {
+                icon: folder.icon,
+                title: folder.name,
+                sub: "바로가기 " + folderCount + "개",
+                desc: "사이트 바로가기 폴더"
+              },
+              {
+                folderTile: true,
+                badge: folderCount + "개",
+                onClick: () => openFolder("sites")
+              }
+            )
+          );
+
+          ROOT_TILES.forEach((tile) => {
+            grid.appendChild(makeTile(tile));
+          });
+
+          customInFolder("root").forEach((item) => {
+            grid.appendChild(
+              makeTile(customToTile(item), {
+                onDelete: () => deleteItem(item.id)
+              })
             );
           });
 
-          if (q && filtered.length === 0) return;
+          grid.appendChild(makeAddTile());
 
-          const section = document.createElement("section");
-          section.className = "folder";
+          contentEl.appendChild(grid);
+        } else {
+          const folder = FOLDERS[state.currentFolder];
+          const customItems = customInFolder(state.currentFolder);
+          const total = folder.items.length + customItems.length;
 
-          const header = document.createElement("div");
-          header.className = "folder-header";
+          crumbsEl.classList.remove("hide");
+          crumbsEl.innerHTML = "";
 
-          const titleEl = document.createElement("div");
-          titleEl.className = "folder-title";
+          const backBtn = document.createElement("button");
+          backBtn.type = "button";
+          backBtn.className = "btn btn-ghost";
+          backBtn.textContent = "← 전체 바로가기";
+          backBtn.addEventListener("click", () => openFolder(null));
+          crumbsEl.appendChild(backBtn);
+
+          const titleEl = document.createElement("span");
+          titleEl.className = "crumb-title";
           titleEl.textContent = folder.icon + " " + folder.name;
+          crumbsEl.appendChild(titleEl);
 
           const countEl = document.createElement("span");
-          countEl.className = "folder-count";
-          countEl.textContent = filtered.length + "개";
+          countEl.className = "crumb-count";
+          countEl.textContent = total + "개";
+          crumbsEl.appendChild(countEl);
 
-          header.appendChild(titleEl);
-          header.appendChild(countEl);
-          section.appendChild(header);
+          folder.items.forEach((item) => {
+            grid.appendChild(
+              makeTile({
+                id: item.id,
+                title: item.title,
+                icon: item.icon,
+                sub: item.desc || prettyUrl(item.url),
+                desc: item.desc || "",
+                url: item.url,
+                internal: false
+              })
+            );
+          });
 
-          if (filtered.length === 0) {
-            const empty = document.createElement("div");
-            empty.className = "empty-card";
-            empty.textContent =
-              folder.id === "games"
-                ? "앞으로 직접 만든 게임이 여기에 올라올 예정이에요."
-                : folder.id === "programs"
-                ? "앞으로 직접 만든 프로그램이 여기에 올라올 예정이에요."
-                : "아직 등록된 항목이 없어요. 위 [+ 항목 추가] 버튼으로 넣어 보세요.";
-            section.appendChild(empty);
-          } else {
-            const grid = document.createElement("div");
-            grid.className = "grid";
+          customItems.forEach((item) => {
+            grid.appendChild(
+              makeTile(customToTile(item), {
+                onDelete: () => deleteItem(item.id)
+              })
+            );
+          });
 
-            filtered.forEach((item) => {
-              const card = document.createElement("a");
-              card.className = "card";
-              card.href = item.url;
-              if (item.internal) {
-                card.target = "_self";
-              } else {
-                card.target = "_blank";
-                card.rel = "noopener noreferrer";
-              }
+          grid.appendChild(makeAddTile());
 
-              const top = document.createElement("div");
-              top.className = "card-top";
-
-              const badge = document.createElement("div");
-              badge.className = "icon-badge";
-              badge.textContent = item.icon || "🔗";
-              top.appendChild(badge);
-
-              const topRight = document.createElement("div");
-              topRight.className = "card-top-right";
-
-              if (item.tag) {
-                const tagEl = document.createElement("span");
-                tagEl.className = "tag";
-                tagEl.textContent = item.tag;
-                topRight.appendChild(tagEl);
-              }
-
-              if (item.custom) {
-                const del = document.createElement("button");
-                del.type = "button";
-                del.className = "delete-btn";
-                del.textContent = "삭제";
-                del.setAttribute("aria-label", item.title + " 삭제");
-                del.onclick = (e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  deleteItem(item.id);
-                };
-                topRight.appendChild(del);
-              }
-
-              top.appendChild(topRight);
-
-              const h3 = document.createElement("h3");
-              h3.textContent = item.title;
-
-              const desc = document.createElement("p");
-              desc.textContent = item.desc || "바로 열기";
-
-              const urlEl = document.createElement("div");
-              urlEl.className = "card-url";
-              urlEl.textContent = item.url;
-
-              card.appendChild(top);
-              card.appendChild(h3);
-              card.appendChild(desc);
-              card.appendChild(urlEl);
-
-              grid.appendChild(card);
-            });
-
-            section.appendChild(grid);
-          }
-
-          contentEl.appendChild(section);
-        });
-
-        if (!contentEl.hasChildNodes()) {
-          const none = document.createElement("div");
-          none.className = "empty-card";
-          none.textContent = "검색 조건에 맞는 항목이 없어요.";
-          contentEl.appendChild(none);
+          contentEl.appendChild(grid);
         }
       }
 
@@ -767,16 +744,21 @@
             console.error("Firestore 저장 실패:", err);
             alert("Firebase 저장에 실패했어요: " + (err.code || err.message));
           });
+          state.currentFolder = item.folderId === "sites" ? "sites" : null;
+          render();
           return;
         }
-        // Offline / fallback: store on this browser only.
-        state.customItems = state.customItems.concat([item]);
+
+        state.customItems = state.customItems.concat([
+          Object.assign({ id: "local-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7) }, item)
+        ]);
         saveLocalItems(state.customItems);
+        state.currentFolder = item.folderId === "sites" ? "sites" : null;
         render();
       }
 
       function deleteItem(id) {
-        if (!window.confirm("이 항목을 삭제할까요?")) return;
+        if (!window.confirm("이 바로가기를 삭제할까요?")) return;
 
         if (state.mode === "firestore" && remote.remove) {
           remote.remove(id).catch((err) => {
@@ -785,46 +767,40 @@
           });
           return;
         }
+
         state.customItems = state.customItems.filter((x) => x.id !== id);
         saveLocalItems(state.customItems);
         render();
       }
 
-      document.getElementById("searchInput").addEventListener("input", (e) => {
-        state.searchQuery = e.target.value;
-        render();
-      });
-
       const addDialog = document.getElementById("addDialog");
+
       document.getElementById("openAddBtn").addEventListener("click", () => {
         addDialog.showModal();
       });
+
       document.getElementById("cancelAddBtn").addEventListener("click", () => {
         addDialog.close();
       });
+
       document.getElementById("addForm").addEventListener("submit", (e) => {
         e.preventDefault();
-        const folderId = document.getElementById("itemFolder").value;
+        const folderValue = document.getElementById("itemFolder").value;
         const title = document.getElementById("itemTitle").value.trim();
         const url = document.getElementById("itemUrl").value.trim();
         const desc = document.getElementById("itemDesc").value.trim();
         if (!title || !url) return;
 
-        const newItem = {
-          folderId: folderId,
+        addItem({
           title: title,
           url: url,
           desc: desc,
-          icon: folderId === "games" ? "🎮" : folderId === "programs" ? "🧰" : "🔗",
-          tag: "직접 추가"
-        };
-
-        addItem(newItem);
+          folderId: folderValue,
+          icon: folderValue === "sites" ? "🔗" : "🔗"
+        });
 
         e.target.reset();
         addDialog.close();
-        state.activeTab = folderId;
-        render();
       });
 
       // Interface used by the Firebase module script below.
@@ -841,24 +817,25 @@
           render();
         },
         fallback(detail) {
-          // Only fall back while still connecting; a later snapshot can recover.
           if (state.mode === "firestore") return;
           state.mode = "local";
           state.modeDetail = detail || "";
           renderStatus();
           render();
         },
+        connectionLost() {
+          document.getElementById("dbNoticeText").textContent =
+            "Firebase와의 실시간 연결이 끊겼어요. 연결이 돌아오면 자동으로 다시 동기화됩니다.";
+          document.getElementById("dbNotice").classList.remove("hide");
+        },
         currentMode() {
           return state.mode;
         }
       };
 
-      renderClock();
-      setInterval(renderClock, 30000);
       renderStatus();
       render();
 
-      // If Firestore has not answered within 8 seconds, tell the user we are in local mode.
       setTimeout(() => {
         if (state.mode === "connecting") {
           window.HubApp.fallback("연결 시간 초과");
@@ -894,7 +871,10 @@
 
       window.HubApp.setRemote({
         add: (item) =>
-          addDoc(collection(db, "hub_items"), Object.assign({}, item, { createdAt: serverTimestamp() })),
+          addDoc(
+            collection(db, "hub_items"),
+            Object.assign({}, item, { createdAt: serverTimestamp() })
+          ),
         remove: (id) => deleteDoc(doc(db, "hub_items", id))
       });
 
@@ -902,7 +882,8 @@
         collection(db, "hub_items"),
         (snap) => {
           const items = snap.docs
-            .map((d) => Object.assign({ id: d.id }, d.data(), { custom: true }))
+            .map((d) => Object.assign({ id: d.id }, d.data()))
+            .filter((i) => i && i.title && i.url)
             .sort((a, b) => {
               const as = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
               const bs = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
@@ -915,12 +896,7 @@
           if (window.HubApp.currentMode() !== "firestore") {
             window.HubApp.fallback(err.code || err.message || "알 수 없는 오류");
           } else {
-            // Lost connection after being connected: keep the last list and show a notice.
-            const notice = document.getElementById("dbNotice");
-            const noticeText = document.getElementById("dbNoticeText");
-            noticeText.textContent =
-              "Firebase와의 실시간 연결이 끊겼어요. 연결이 돌아오면 자동으로 다시 동기화됩니다.";
-            notice.classList.remove("hide");
+            window.HubApp.connectionLost();
           }
         }
       );
