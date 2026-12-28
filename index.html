@@ -130,6 +130,23 @@
       border: 1px solid var(--border);
     }
 
+    .notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      margin-bottom: 18px;
+    }
+
+    .notice.hide {
+      display: none;
+    }
+
     .tabs {
       display: flex;
       flex-wrap: wrap;
@@ -219,6 +236,12 @@
       gap: 10px;
     }
 
+    .card-top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .icon-badge {
       width: 44px;
       height: 44px;
@@ -238,6 +261,7 @@
       background: var(--accent-soft);
       padding: 4px 8px;
       border-radius: 999px;
+      white-space: nowrap;
     }
 
     .card h3 {
@@ -259,9 +283,6 @@
     }
 
     .delete-btn {
-      position: absolute;
-      top: 12px;
-      right: 12px;
       background: #fee2e2;
       color: #b91c1c;
       border: none;
@@ -302,8 +323,21 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #10b981;
+      background: #f59e0b;
       margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .dot.green {
+      background: #10b981;
+    }
+
+    .dot.amber {
+      background: #f59e0b;
+    }
+
+    .dot.red {
+      background: #ef4444;
     }
 
     dialog {
@@ -380,13 +414,18 @@
       <button class="btn btn-primary" id="openAddBtn" type="button">+ 항목 추가</button>
     </div>
 
+    <div class="notice hide" id="dbNotice" role="status">
+      <span>⚠️</span>
+      <span id="dbNoticeText">Firebase에 연결하지 못해 이 브라우저에만 항목이 임시 저장되고 있어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.</span>
+    </div>
+
     <div class="tabs" id="tabs"></div>
 
     <main id="content"></main>
 
     <div class="status-bar">
-      <div><span class="dot"></span>허브 페이지 운영 중 · jjonng2001.github.io</div>
-      <div id="dbStatus">저장소: 기본 내장 + 브라우저 임시 저장 (Firebase DB 연결 대기)</div>
+      <div><span class="dot green"></span>허브 페이지 운영 중 · jjonng2001.github.io</div>
+      <div id="dbStatus">Firebase 연결 중...</div>
     </div>
   </div>
 
@@ -421,263 +460,474 @@
   </dialog>
 
   <script>
-    const DEFAULT_FOLDERS = [
-      {
-        id: "sites",
-        name: "사이트",
-        icon: "📁",
-        items: [
-          {
-            id: "hometax",
-            title: "홈택스",
-            icon: "🧾",
-            tag: "세무 · 신고",
-            desc: "연말정산, 종합소득세·부가가치세 신고, 현금영수증, 세금 납부, 민원증명 발급",
-            url: "https://www.hometax.go.kr"
-          },
-          {
-            id: "nts",
-            title: "국세청",
-            icon: "🏛️",
-            tag: "공식 기관",
-            desc: "국세정보, 국세통계, 성실신고 지원 및 세무 안내 (국세상담센터 126)",
-            url: "https://www.nts.go.kr"
-          }
-        ]
-      },
-      {
-        id: "games",
-        name: "게임",
-        icon: "🎮",
-        items: []
-      },
-      {
-        id: "programs",
-        name: "프로그램",
-        icon: "🧰",
-        items: []
-      }
-    ];
+    (function () {
+      const DEFAULT_FOLDERS = [
+        {
+          id: "sites",
+          name: "사이트",
+          icon: "📁",
+          items: [
+            {
+              id: "hometax",
+              title: "홈택스",
+              icon: "🧾",
+              tag: "세무 · 신고",
+              desc: "연말정산, 종합소득세·부가가치세 신고, 현금영수증, 세금 납부, 민원증명 발급",
+              url: "https://www.hometax.go.kr"
+            },
+            {
+              id: "nts",
+              title: "국세청",
+              icon: "🏛️",
+              tag: "공식 기관",
+              desc: "국세정보, 국세통계, 성실신고 지원 및 세무 안내 (국세상담센터 126)",
+              url: "https://www.nts.go.kr"
+            }
+          ]
+        },
+        {
+          id: "games",
+          name: "게임",
+          icon: "🎮",
+          items: [
+            {
+              id: "snake",
+              title: "스네이크 게임",
+              icon: "🐍",
+              tag: "게임",
+              desc: "PC 방향키·모바일 터치 지원, DB 최고 기록 랭킹",
+              url: "./games/snake.html",
+              internal: true
+            }
+          ]
+        },
+        {
+          id: "programs",
+          name: "프로그램",
+          icon: "🧰",
+          items: [
+            {
+              id: "memo",
+              title: "클라우드 메모 & 할 일",
+              icon: "📝",
+              tag: "프로그램",
+              desc: "휴대폰·PC 실시간 동기화 메모장 & 체크리스트",
+              url: "./programs/memo.html",
+              internal: true
+            }
+          ]
+        }
+      ];
 
-    const STORAGE_KEY = "jjonng_hub_custom_items_v1";
-    let activeTab = "all";
-    let searchQuery = "";
+      const STORAGE_KEY = "jjonng_hub_custom_items_v1";
 
-    function loadCustomItems() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      } catch {
-        return [];
-      }
-    }
-
-    function saveCustomItems(items) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    }
-
-    function getMergedFolders() {
-      const custom = loadCustomItems();
-      return DEFAULT_FOLDERS.map((folder) => {
-        const added = custom.filter((i) => i.folderId === folder.id);
-        return {
-          ...folder,
-          items: [...folder.items, ...added]
-        };
-      });
-    }
-
-    function renderClock() {
-      const now = new Date();
-      const text = now.toLocaleString("ko-KR", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        weekday: "short",
-        hour: "2-digit",
-        minute: "2-digit"
-      });
-      document.getElementById("clock").textContent = text;
-    }
-
-    function renderTabs(folders) {
-      const tabsEl = document.getElementById("tabs");
-      tabsEl.innerHTML = "";
-
-      const allBtn = document.createElement("button");
-      allBtn.type = "button";
-      allBtn.className = "tab" + (activeTab === "all" ? " active" : "");
-      allBtn.textContent = "전체 보기";
-      allBtn.onclick = () => {
-        activeTab = "all";
-        render();
+      const state = {
+        customItems: loadLocalItems(),
+        activeTab: "all",
+        searchQuery: "",
+        mode: "connecting", // connecting | firestore | local
+        modeDetail: ""
       };
-      tabsEl.appendChild(allBtn);
 
-      folders.forEach((folder) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "tab" + (activeTab === folder.id ? " active" : "");
-        btn.textContent = `${folder.icon} ${folder.name}`;
-        btn.onclick = () => {
-          activeTab = folder.id;
+      // Firestore handlers are injected by the module script below.
+      const remote = {
+        add: null,
+        remove: null
+      };
+
+      function loadLocalItems() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          return Array.isArray(raw) ? raw : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveLocalItems(items) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        } catch (e) {
+          // storage may be unavailable (private mode); ignore
+        }
+      }
+
+      function getMergedFolders() {
+        return DEFAULT_FOLDERS.map((folder) => {
+          const added = state.customItems
+            .filter((i) => i.folderId === folder.id)
+            .map((i) => Object.assign({}, i, { custom: true }));
+          return Object.assign({}, folder, { items: folder.items.concat(added) });
+        });
+      }
+
+      function renderClock() {
+        const now = new Date();
+        const text = now.toLocaleString("ko-KR", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          weekday: "short",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+        document.getElementById("clock").textContent = text;
+      }
+
+      function renderStatus() {
+        const dot = document.querySelector(".status-bar .dot");
+        const statusEl = document.getElementById("dbStatus");
+        const noticeEl = document.getElementById("dbNotice");
+        const noticeText = document.getElementById("dbNoticeText");
+
+        dot.classList.remove("green", "amber", "red");
+
+        if (state.mode === "firestore") {
+          dot.classList.add("green");
+          statusEl.textContent = "Firebase DB 연결됨 · 실시간 동기화 (jjonng-hub)";
+          noticeEl.classList.add("hide");
+        } else if (state.mode === "connecting") {
+          dot.classList.add("amber");
+          statusEl.textContent = "Firebase 연결 중...";
+          noticeEl.classList.add("hide");
+        } else {
+          dot.classList.add("red");
+          statusEl.textContent = "Firebase 연결 실패 · 브라우저 임시 저장 중 (localStorage)";
+          noticeText.textContent =
+            "Firebase에 연결하지 못해 이 브라우저에만 항목이 임시 저장되고 있어요." +
+            (state.modeDetail ? " (" + state.modeDetail + ")" : "") +
+            " 인터넷 연결을 확인한 뒤 새로고침해 주세요.";
+          noticeEl.classList.remove("hide");
+        }
+      }
+
+      function renderTabs(folders) {
+        const tabsEl = document.getElementById("tabs");
+        tabsEl.innerHTML = "";
+
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "tab" + (state.activeTab === "all" ? " active" : "");
+        allBtn.textContent = "전체 보기";
+        allBtn.onclick = () => {
+          state.activeTab = "all";
           render();
         };
-        tabsEl.appendChild(btn);
-      });
-    }
+        tabsEl.appendChild(allBtn);
 
-    function render() {
-      const folders = getMergedFolders();
-      renderTabs(folders);
-
-      const contentEl = document.getElementById("content");
-      contentEl.innerHTML = "";
-      const q = searchQuery.trim().toLowerCase();
-
-      const visibleFolders = activeTab === "all"
-        ? folders
-        : folders.filter((f) => f.id === activeTab);
-
-      visibleFolders.forEach((folder) => {
-        const filtered = folder.items.filter((item) => {
-          if (!q) return true;
-          return (
-            folder.name.toLowerCase().includes(q) ||
-            item.title.toLowerCase().includes(q) ||
-            (item.desc || "").toLowerCase().includes(q) ||
-            item.url.toLowerCase().includes(q)
-          );
+        folders.forEach((folder) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tab" + (state.activeTab === folder.id ? " active" : "");
+          btn.textContent = folder.icon + " " + folder.name;
+          btn.onclick = () => {
+            state.activeTab = folder.id;
+            render();
+          };
+          tabsEl.appendChild(btn);
         });
+      }
 
-        if (q && filtered.length === 0) return;
+      function render() {
+        const folders = getMergedFolders();
+        renderTabs(folders);
 
-        const section = document.createElement("section");
-        section.className = "folder";
+        const contentEl = document.getElementById("content");
+        contentEl.innerHTML = "";
+        const q = state.searchQuery.trim().toLowerCase();
 
-        const header = document.createElement("div");
-        header.className = "folder-header";
-        header.innerHTML = `
-          <div class="folder-title">${folder.icon} ${folder.name}</div>
-          <span class="folder-count">${filtered.length}개</span>
-        `;
-        section.appendChild(header);
+        const visibleFolders =
+          state.activeTab === "all" ? folders : folders.filter((f) => f.id === state.activeTab);
 
-        if (filtered.length === 0) {
-          const empty = document.createElement("div");
-          empty.className = "empty-card";
-          empty.textContent =
-            folder.id === "games"
-              ? "앞으로 직접 만든 게임이 여기에 올라올 예정이에요."
-              : folder.id === "programs"
-              ? "앞으로 직접 만든 프로그램이 여기에 올라올 예정이에요."
-              : "아직 등록된 항목이 없어요. 위 [+ 항목 추가] 버튼으로 넣어 보세요.";
-          section.appendChild(empty);
-        } else {
-          const grid = document.createElement("div");
-          grid.className = "grid";
-
-          filtered.forEach((item) => {
-            const card = document.createElement("a");
-            card.className = "card";
-            card.href = item.url;
-            card.target = "_blank";
-            card.rel = "noopener noreferrer";
-
-            const top = document.createElement("div");
-            top.className = "card-top";
-            top.innerHTML = `
-              <div class="icon-badge">${item.icon || "🔗"}</div>
-              ${item.tag ? `<span class="tag">${item.tag}</span>` : ""}
-            `;
-
-            const h3 = document.createElement("h3");
-            h3.textContent = item.title;
-
-            const desc = document.createElement("p");
-            desc.textContent = item.desc || "바로 열기";
-
-            const urlEl = document.createElement("div");
-            urlEl.className = "card-url";
-            urlEl.textContent = item.url;
-
-            card.appendChild(top);
-            card.appendChild(h3);
-            card.appendChild(desc);
-            card.appendChild(urlEl);
-
-            if (item.custom) {
-              const del = document.createElement("button");
-              del.type = "button";
-              del.className = "delete-btn";
-              del.textContent = "삭제";
-              del.onclick = (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                const remaining = loadCustomItems().filter((x) => x.id !== item.id);
-                saveCustomItems(remaining);
-                render();
-              };
-              card.appendChild(del);
-            }
-
-            grid.appendChild(card);
+        visibleFolders.forEach((folder) => {
+          const filtered = folder.items.filter((item) => {
+            if (!q) return true;
+            return (
+              folder.name.toLowerCase().includes(q) ||
+              item.title.toLowerCase().includes(q) ||
+              (item.desc || "").toLowerCase().includes(q) ||
+              item.url.toLowerCase().includes(q)
+            );
           });
 
-          section.appendChild(grid);
+          if (q && filtered.length === 0) return;
+
+          const section = document.createElement("section");
+          section.className = "folder";
+
+          const header = document.createElement("div");
+          header.className = "folder-header";
+
+          const titleEl = document.createElement("div");
+          titleEl.className = "folder-title";
+          titleEl.textContent = folder.icon + " " + folder.name;
+
+          const countEl = document.createElement("span");
+          countEl.className = "folder-count";
+          countEl.textContent = filtered.length + "개";
+
+          header.appendChild(titleEl);
+          header.appendChild(countEl);
+          section.appendChild(header);
+
+          if (filtered.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "empty-card";
+            empty.textContent =
+              folder.id === "games"
+                ? "앞으로 직접 만든 게임이 여기에 올라올 예정이에요."
+                : folder.id === "programs"
+                ? "앞으로 직접 만든 프로그램이 여기에 올라올 예정이에요."
+                : "아직 등록된 항목이 없어요. 위 [+ 항목 추가] 버튼으로 넣어 보세요.";
+            section.appendChild(empty);
+          } else {
+            const grid = document.createElement("div");
+            grid.className = "grid";
+
+            filtered.forEach((item) => {
+              const card = document.createElement("a");
+              card.className = "card";
+              card.href = item.url;
+              if (item.internal) {
+                card.target = "_self";
+              } else {
+                card.target = "_blank";
+                card.rel = "noopener noreferrer";
+              }
+
+              const top = document.createElement("div");
+              top.className = "card-top";
+
+              const badge = document.createElement("div");
+              badge.className = "icon-badge";
+              badge.textContent = item.icon || "🔗";
+              top.appendChild(badge);
+
+              const topRight = document.createElement("div");
+              topRight.className = "card-top-right";
+
+              if (item.tag) {
+                const tagEl = document.createElement("span");
+                tagEl.className = "tag";
+                tagEl.textContent = item.tag;
+                topRight.appendChild(tagEl);
+              }
+
+              if (item.custom) {
+                const del = document.createElement("button");
+                del.type = "button";
+                del.className = "delete-btn";
+                del.textContent = "삭제";
+                del.setAttribute("aria-label", item.title + " 삭제");
+                del.onclick = (e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  deleteItem(item.id);
+                };
+                topRight.appendChild(del);
+              }
+
+              top.appendChild(topRight);
+
+              const h3 = document.createElement("h3");
+              h3.textContent = item.title;
+
+              const desc = document.createElement("p");
+              desc.textContent = item.desc || "바로 열기";
+
+              const urlEl = document.createElement("div");
+              urlEl.className = "card-url";
+              urlEl.textContent = item.url;
+
+              card.appendChild(top);
+              card.appendChild(h3);
+              card.appendChild(desc);
+              card.appendChild(urlEl);
+
+              grid.appendChild(card);
+            });
+
+            section.appendChild(grid);
+          }
+
+          contentEl.appendChild(section);
+        });
+
+        if (!contentEl.hasChildNodes()) {
+          const none = document.createElement("div");
+          none.className = "empty-card";
+          none.textContent = "검색 조건에 맞는 항목이 없어요.";
+          contentEl.appendChild(none);
         }
-
-        contentEl.appendChild(section);
-      });
-
-      if (!contentEl.hasChildNodes()) {
-        const none = document.createElement("div");
-        none.className = "empty-card";
-        none.textContent = "검색 조건에 맞는 항목이 없어요.";
-        contentEl.appendChild(none);
       }
-    }
 
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      searchQuery = e.target.value;
-      render();
-    });
+      function addItem(item) {
+        if (state.mode === "firestore" && remote.add) {
+          remote.add(item).catch((err) => {
+            console.error("Firestore 저장 실패:", err);
+            alert("Firebase 저장에 실패했어요: " + (err.code || err.message));
+          });
+          return;
+        }
+        // Offline / fallback: store on this browser only.
+        state.customItems = state.customItems.concat([item]);
+        saveLocalItems(state.customItems);
+        render();
+      }
 
-    const addDialog = document.getElementById("addDialog");
-    document.getElementById("openAddBtn").addEventListener("click", () => {
-      addDialog.showModal();
-    });
-    document.getElementById("cancelAddBtn").addEventListener("click", () => {
-      addDialog.close();
-    });
-    document.getElementById("addForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const folderId = document.getElementById("itemFolder").value;
-      const title = document.getElementById("itemTitle").value.trim();
-      const url = document.getElementById("itemUrl").value.trim();
-      const desc = document.getElementById("itemDesc").value.trim();
-      if (!title || !url) return;
+      function deleteItem(id) {
+        if (!window.confirm("이 항목을 삭제할까요?")) return;
 
-      const items = loadCustomItems();
-      items.push({
-        id: "custom-" + Date.now(),
-        folderId,
-        title,
-        url,
-        desc,
-        icon: folderId === "games" ? "🎮" : folderId === "programs" ? "🧰" : "🔗",
-        tag: "직접 추가",
-        custom: true
+        if (state.mode === "firestore" && remote.remove) {
+          remote.remove(id).catch((err) => {
+            console.error("Firestore 삭제 실패:", err);
+            alert("Firebase 삭제에 실패했어요: " + (err.code || err.message));
+          });
+          return;
+        }
+        state.customItems = state.customItems.filter((x) => x.id !== id);
+        saveLocalItems(state.customItems);
+        render();
+      }
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        render();
       });
-      saveCustomItems(items);
-      e.target.reset();
-      addDialog.close();
-      activeTab = folderId;
-      render();
-    });
 
-    renderClock();
-    setInterval(renderClock, 30000);
-    render();
+      const addDialog = document.getElementById("addDialog");
+      document.getElementById("openAddBtn").addEventListener("click", () => {
+        addDialog.showModal();
+      });
+      document.getElementById("cancelAddBtn").addEventListener("click", () => {
+        addDialog.close();
+      });
+      document.getElementById("addForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const folderId = document.getElementById("itemFolder").value;
+        const title = document.getElementById("itemTitle").value.trim();
+        const url = document.getElementById("itemUrl").value.trim();
+        const desc = document.getElementById("itemDesc").value.trim();
+        if (!title || !url) return;
+
+        const newItem = {
+          folderId: folderId,
+          title: title,
+          url: url,
+          desc: desc,
+          icon: folderId === "games" ? "🎮" : folderId === "programs" ? "🧰" : "🔗",
+          tag: "직접 추가"
+        };
+
+        addItem(newItem);
+
+        e.target.reset();
+        addDialog.close();
+        state.activeTab = folderId;
+        render();
+      });
+
+      // Interface used by the Firebase module script below.
+      window.HubApp = {
+        setRemote(handlers) {
+          remote.add = handlers.add;
+          remote.remove = handlers.remove;
+        },
+        setRemoteItems(items) {
+          state.customItems = items;
+          state.mode = "firestore";
+          state.modeDetail = "";
+          renderStatus();
+          render();
+        },
+        fallback(detail) {
+          // Only fall back while still connecting; a later snapshot can recover.
+          if (state.mode === "firestore") return;
+          state.mode = "local";
+          state.modeDetail = detail || "";
+          renderStatus();
+          render();
+        },
+        currentMode() {
+          return state.mode;
+        }
+      };
+
+      renderClock();
+      setInterval(renderClock, 30000);
+      renderStatus();
+      render();
+
+      // If Firestore has not answered within 8 seconds, tell the user we are in local mode.
+      setTimeout(() => {
+        if (state.mode === "connecting") {
+          window.HubApp.fallback("연결 시간 초과");
+        }
+      }, 8000);
+    })();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      onSnapshot,
+      addDoc,
+      deleteDoc,
+      doc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyACMySbz56uUDw3SWRBtZEYjYGuEWyIwWY",
+      authDomain: "jjonng-hub.firebaseapp.com",
+      projectId: "jjonng-hub",
+      storageBucket: "jjonng-hub.firebasestorage.app",
+      messagingSenderId: "740774232504",
+      appId: "1:740774232504:web:13c3272ec1ac7fe06dcf4d"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      window.HubApp.setRemote({
+        add: (item) =>
+          addDoc(collection(db, "hub_items"), Object.assign({}, item, { createdAt: serverTimestamp() })),
+        remove: (id) => deleteDoc(doc(db, "hub_items", id))
+      });
+
+      onSnapshot(
+        collection(db, "hub_items"),
+        (snap) => {
+          const items = snap.docs
+            .map((d) => Object.assign({ id: d.id }, d.data(), { custom: true }))
+            .sort((a, b) => {
+              const as = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
+              const bs = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
+              return as - bs;
+            });
+          window.HubApp.setRemoteItems(items);
+        },
+        (err) => {
+          console.error("Firestore snapshot error:", err);
+          if (window.HubApp.currentMode() !== "firestore") {
+            window.HubApp.fallback(err.code || err.message || "알 수 없는 오류");
+          } else {
+            // Lost connection after being connected: keep the last list and show a notice.
+            const notice = document.getElementById("dbNotice");
+            const noticeText = document.getElementById("dbNoticeText");
+            noticeText.textContent =
+              "Firebase와의 실시간 연결이 끊겼어요. 연결이 돌아오면 자동으로 다시 동기화됩니다.";
+            notice.classList.remove("hide");
+          }
+        }
+      );
+    } catch (err) {
+      console.error("Firebase init error:", err);
+      window.HubApp.fallback(err.message || "초기화 오류");
+    }
   </script>
 </body>
 </html>
