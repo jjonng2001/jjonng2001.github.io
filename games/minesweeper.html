@@ -1,1 +1,1229 @@
-<!-- placeholder -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>💣 지뢰찾기 · 태종님의 개인 허브</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-soft: #eef2ff;
+      --text: #182033;
+      --muted: #64708a;
+      --border: #e3e8f2;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .page {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 14px 60px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .back-link:hover { background: var(--accent-soft); }
+
+    .conn {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      margin-right: 6px;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    .dot.green { background: #10b981; }
+    .dot.amber { background: #f59e0b; }
+    .dot.red { background: #ef4444; }
+
+    .notice {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      margin-bottom: 14px;
+    }
+
+    .notice.hide { display: none; }
+
+    .hero { margin-bottom: 14px; }
+
+    .hero h1 {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 13.5px;
+      margin-top: 3px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .diff-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .diff-btn {
+      flex: 1 1 110px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 9px 8px;
+      font-weight: 800;
+      font-size: 14.5px;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .diff-btn small {
+      font-weight: 600;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .diff-btn.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    .diff-btn.active small { color: #cbd5e1; }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .mode-toggle {
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .zoom-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .zoom-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      min-width: 42px;
+      height: 42px;
+      padding: 0 10px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s ease;
+    }
+
+    .zoom-btn:hover { background: var(--accent-soft); }
+    .zoom-btn:active { transform: scale(0.96); }
+    .zoom-btn.zoom-pct { min-width: 66px; font-size: 13.5px; }
+    .zoom-btn.zoom-fit { font-size: 13.5px; }
+
+    .banner {
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .banner.hide { display: none; }
+    .banner.success { background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; }
+    .banner.danger { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+
+    .game-frame {
+      background: #ccd3de;
+      border-radius: 16px;
+      padding: 10px;
+      border: 1px solid #bcc5d3;
+    }
+
+    .game-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .lcd {
+      background: #1f2937;
+      color: #ff7b7b;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 1px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      min-width: 104px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .face-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      border: 1px solid #c3c9d4;
+      background: #f8fafc;
+      font-size: 28px;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #b6bdc9;
+      flex-shrink: 0;
+    }
+
+    .face-btn:active {
+      transform: translateY(3px);
+      box-shadow: none;
+    }
+
+    .viewport {
+      position: relative;
+      width: 100%;
+      height: clamp(320px, 54vh, 540px);
+      overflow: hidden;
+      border-radius: 12px;
+      background: #a9b2c1;
+      border: 1px solid #9ca6b6;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .viewport.grabbing { cursor: grabbing; }
+
+    .stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    .board {
+      display: grid;
+      padding: 8px;
+      background: #8b95a7;
+      border-radius: 10px;
+      width: max-content;
+    }
+
+    .cell {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    .cell.hidden {
+      background: #bdbdbd;
+      border-top: 3px solid #ffffff;
+      border-left: 3px solid #ffffff;
+      border-right: 3px solid #7b7b7b;
+      border-bottom: 3px solid #7b7b7b;
+      cursor: pointer;
+    }
+
+    .cell.hidden:hover { filter: brightness(1.06); }
+
+    .cell.revealed {
+      background: #d4d4d4;
+      border: 1px solid #adadad;
+      color: #333;
+    }
+
+    .cell.revealed.n1 { color: #0000ff; }
+    .cell.revealed.n2 { color: #008000; }
+    .cell.revealed.n3 { color: #ff0000; }
+    .cell.revealed.n4 { color: #000080; }
+    .cell.revealed.n5 { color: #800000; }
+    .cell.revealed.n6 { color: #008080; }
+    .cell.revealed.n7 { color: #000000; }
+    .cell.revealed.n8 { color: #808080; }
+
+    .cell.exploded { background: #ff5252; }
+    .cell.wrong { background: #ffd6d6; }
+    .cell.flagged { font-size: 17px; }
+
+    .records {
+      margin-top: 12px;
+      font-size: 13.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rec-title { font-weight: 700; color: var(--text); }
+    .rec-item strong { color: var(--text); }
+    .rec-item.current strong { color: var(--accent); }
+    .rec-dot { color: #cbd5e1; }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    @media (max-width: 520px) {
+      .hero h1 { font-size: 22px; }
+      .panel { padding: 12px; }
+      .lcd { font-size: 16px; min-width: 92px; padding: 7px 10px; }
+      .face-btn { width: 48px; height: 48px; font-size: 25px; }
+      .viewport { height: clamp(300px, 50vh, 440px); }
+      .mode-btn { padding: 9px 12px; font-size: 13.5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <a class="back-link" href="../index.html">← 개인 허브로 돌아가기</a>
+      <span class="conn"><span class="dot" id="connDot"></span><span id="connText">Firebase 연결 중...</span></span>
+    </div>
+
+    <div class="notice hide" id="offlineNotice">
+      ⚠️ Firebase에 연결하지 못해 최고 기록이 이 브라우저에만 저장되고 있어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.
+    </div>
+
+    <div class="hero">
+      <h1>💣 지뢰찾기</h1>
+      <p>칸을 눌러 열고, 오른쪽 클릭·길게 누르기로 깃발을 꽂으세요. 휠·핀치로 확대, 드래그로 이동!</p>
+    </div>
+
+    <div class="panel">
+      <div class="diff-row" id="diffRow">
+        <button class="diff-btn active" type="button" data-diff="beginner">초급 <small>9×9 · 지뢰 10</small></button>
+        <button class="diff-btn" type="button" data-diff="intermediate">중급 <small>16×16 · 지뢰 40</small></button>
+        <button class="diff-btn" type="button" data-diff="expert">고급 <small>16×30 · 지뢰 99</small></button>
+      </div>
+
+      <div class="toolbar">
+        <div class="mode-toggle" role="group" aria-label="탭 동작 선택">
+          <button class="mode-btn active" id="modeOpenBtn" type="button" data-mode="open">⛏️ 열기</button>
+          <button class="mode-btn" id="modeFlagBtn" type="button" data-mode="flag">🚩 깃발</button>
+        </div>
+        <div class="zoom-group">
+          <button class="zoom-btn" id="zoomOutBtn" type="button" aria-label="축소">−</button>
+          <button class="zoom-btn zoom-pct" id="zoomPctBtn" type="button" title="100%로 보기">100%</button>
+          <button class="zoom-btn" id="zoomInBtn" type="button" aria-label="확대">+</button>
+          <button class="zoom-btn zoom-fit" id="zoomFitBtn" type="button">화면 맞춤</button>
+        </div>
+      </div>
+
+      <div class="banner hide" id="banner"></div>
+
+      <div class="game-frame">
+        <div class="game-top">
+          <div class="lcd" id="mineCount">🚩 010</div>
+          <button class="face-btn" id="faceBtn" type="button" aria-label="새 게임">😊</button>
+          <div class="lcd" id="timer">⏱ 000</div>
+        </div>
+        <div class="viewport" id="viewport">
+          <div class="stage" id="stage">
+            <div class="board" id="board"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="records" id="records"></div>
+      <p class="hint">
+        💡 PC: 왼쪽 클릭으로 열기 · 오른쪽 클릭으로 깃발 · 마우스 휠 확대/축소 · 드래그로 이동<br />
+        📱 모바일: 탭으로 열기(또는 깃발 모드) · 길게 누르기로 깃발 · 두 손가락 핀치로 확대/축소 · 드래그로 이동
+      </p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const CELL = 34;
+      const BOARD_PAD = 8;
+      const MIN_ZOOM = 0.2;
+      const MAX_ZOOM = 3;
+      const RECORD_KEY = "minesweeper_records_local_v1";
+
+      const DIFFS = {
+        beginner: { key: "beginner", label: "초급", rows: 9, cols: 9, mines: 10 },
+        intermediate: { key: "intermediate", label: "중급", rows: 16, cols: 16, mines: 40 },
+        expert: { key: "expert", label: "고급", rows: 16, cols: 30, mines: 99 }
+      };
+
+      const viewport = document.getElementById("viewport");
+      const stage = document.getElementById("stage");
+      const boardEl = document.getElementById("board");
+      const mineCountEl = document.getElementById("mineCount");
+      const timerEl = document.getElementById("timer");
+      const faceBtn = document.getElementById("faceBtn");
+      const zoomPctBtn = document.getElementById("zoomPctBtn");
+      const zoomInBtn = document.getElementById("zoomInBtn");
+      const zoomOutBtn = document.getElementById("zoomOutBtn");
+      const zoomFitBtn = document.getElementById("zoomFitBtn");
+      const bannerEl = document.getElementById("banner");
+      const recordsEl = document.getElementById("records");
+      const connDot = document.getElementById("connDot");
+      const connText = document.getElementById("connText");
+      const offlineNotice = document.getElementById("offlineNotice");
+
+      let diff = DIFFS.beginner;
+      let rows = 9;
+      let cols = 9;
+      let mineTotal = 10;
+
+      let grid = [];
+      let firstClickDone = false;
+      let gameOver = false;
+      let won = false;
+      let flags = 0;
+      let revealedCount = 0;
+      let timerSec = 0;
+      let timerId = null;
+
+      let flagMode = false;
+
+      let zoom = 1;
+      let tx = 0;
+      let ty = 0;
+
+      let mode = "connecting"; // connecting | firestore | local
+      let remoteRecords = {};
+      let localRecords = loadLocalRecords();
+      let remoteAddRecord = null;
+
+      // ---------- records ----------
+      function loadLocalRecords() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(RECORD_KEY) || "{}");
+          return raw && typeof raw === "object" ? raw : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveLocalRecords() {
+        try {
+          localStorage.setItem(RECORD_KEY, JSON.stringify(localRecords));
+        } catch (e) {}
+      }
+
+      function bestTime(key) {
+        if (mode === "firestore") {
+          return typeof remoteRecords[key] === "number" ? remoteRecords[key] : null;
+        }
+        return typeof localRecords[key] === "number" ? localRecords[key] : null;
+      }
+
+      function renderRecords() {
+        recordsEl.innerHTML = "";
+        const title = document.createElement("span");
+        title.className = "rec-title";
+        title.textContent = "🏆 최고 기록";
+        recordsEl.appendChild(title);
+
+        Object.keys(DIFFS).forEach((key, idx) => {
+          if (idx > 0) {
+            const dotEl = document.createElement("span");
+            dotEl.className = "rec-dot";
+            dotEl.textContent = "·";
+            recordsEl.appendChild(dotEl);
+          }
+          const d = DIFFS[key];
+          const t = bestTime(key);
+          const item = document.createElement("span");
+          item.className = "rec-item" + (d.key === diff.key ? " current" : "");
+          item.appendChild(document.createTextNode(d.label + " "));
+          const strong = document.createElement("strong");
+          strong.textContent = t === null ? "—" : t + "초";
+          item.appendChild(strong);
+          recordsEl.appendChild(item);
+        });
+      }
+
+      function updateConnectionUi() {
+        connDot.classList.remove("green", "amber", "red");
+        if (mode === "firestore") {
+          connDot.classList.add("green");
+          connText.textContent = "Firebase DB 연결됨 · 실시간 기록 (jjonng-hub)";
+          offlineNotice.classList.add("hide");
+        } else if (mode === "connecting") {
+          connDot.classList.add("amber");
+          connText.textContent = "Firebase 연결 중...";
+          offlineNotice.classList.add("hide");
+        } else {
+          connDot.classList.add("red");
+          connText.textContent = "Firebase 연결 실패 · 이 브라우저에만 기록 저장";
+          offlineNotice.classList.remove("hide");
+        }
+      }
+
+      // ---------- display helpers ----------
+      function pad3(n) {
+        return String(n).padStart(3, "0");
+      }
+
+      function updateMineCount() {
+        const remain = mineTotal - flags;
+        mineCountEl.textContent = "🚩 " + (remain < 0 ? "-" + pad3(-remain).slice(1) : pad3(remain));
+      }
+
+      function updateTimer() {
+        timerEl.textContent = "⏱ " + pad3(timerSec);
+      }
+
+      function startTimer() {
+        if (timerId) return;
+        timerId = setInterval(() => {
+          timerSec = Math.min(999, timerSec + 1);
+          updateTimer();
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function setFace(emoji) {
+        faceBtn.textContent = emoji;
+      }
+
+      function showBanner(text, type) {
+        bannerEl.textContent = text;
+        bannerEl.className = "banner " + type;
+      }
+
+      function hideBanner() {
+        bannerEl.className = "banner hide";
+        bannerEl.textContent = "";
+      }
+
+      // ---------- board ----------
+      function neighbors(r, c) {
+        const out = [];
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (dr === 0 && dc === 0) continue;
+            const nr = r + dr;
+            const nc = c + dc;
+            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) out.push([nr, nc]);
+          }
+        }
+        return out;
+      }
+
+      function buildGrid() {
+        boardEl.innerHTML = "";
+        boardEl.style.gridTemplateColumns = "repeat(" + cols + ", " + CELL + "px)";
+        boardEl.style.gridAutoRows = CELL + "px";
+
+        grid = [];
+        const frag = document.createDocumentFragment();
+        for (let r = 0; r < rows; r++) {
+          grid[r] = [];
+          for (let c = 0; c < cols; c++) {
+            const el = document.createElement("div");
+            el.className = "cell hidden";
+            el.dataset.r = String(r);
+            el.dataset.c = String(c);
+            const cell = { r: r, c: c, mine: false, adj: 0, revealed: false, flagged: false, el: el };
+            grid[r][c] = cell;
+            frag.appendChild(el);
+          }
+        }
+        boardEl.appendChild(frag);
+      }
+
+      function placeMines(sr, sc) {
+        const exclude = new Set();
+        exclude.add(sr * cols + sc);
+        neighbors(sr, sc).forEach(([nr, nc]) => exclude.add(nr * cols + nc));
+
+        const pool = [];
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (!exclude.has(r * cols + c)) pool.push([r, c]);
+          }
+        }
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = tmp;
+        }
+
+        const count = Math.min(mineTotal, pool.length);
+        for (let i = 0; i < count; i++) {
+          const r = pool[i][0];
+          const c = pool[i][1];
+          grid[r][c].mine = true;
+        }
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            let n = 0;
+            neighbors(r, c).forEach(([nr, nc]) => {
+              if (grid[nr][nc].mine) n++;
+            });
+            grid[r][c].adj = n;
+          }
+        }
+      }
+
+      function drawCell(cell) {
+        const el = cell.el;
+        el.className = "cell";
+        el.textContent = "";
+        if (cell.revealed) {
+          el.classList.add("revealed");
+          if (cell.mine) {
+            el.textContent = "💣";
+          } else if (cell.adj > 0) {
+            el.textContent = String(cell.adj);
+            el.classList.add("n" + cell.adj);
+          }
+        } else {
+          el.classList.add("hidden");
+          if (cell.flagged) {
+            el.textContent = "🚩";
+            el.classList.add("flagged");
+          }
+        }
+      }
+
+      function revealAt(r, c) {
+        if (gameOver) return;
+        const cell = grid[r][c];
+        if (!cell || cell.revealed || cell.flagged) return;
+
+        if (!firstClickDone) {
+          placeMines(r, c);
+          firstClickDone = true;
+          startTimer();
+        }
+
+        if (cell.mine) {
+          cell.revealed = true;
+          drawCell(cell);
+          cell.el.classList.add("exploded");
+          cell.el.textContent = "💥";
+          lose();
+          return;
+        }
+
+        const stack = [[r, c]];
+        while (stack.length) {
+          const cr = stack[stack.length - 1][0];
+          const cc = stack[stack.length - 1][1];
+          stack.pop();
+          const cu = grid[cr][cc];
+          if (cu.revealed || cu.flagged || cu.mine) continue;
+
+          cu.revealed = true;
+          revealedCount++;
+          drawCell(cu);
+
+          if (cu.adj === 0) {
+            neighbors(cr, cc).forEach(([nr, nc]) => {
+              const nu = grid[nr][nc];
+              if (!nu.revealed && !nu.flagged && !nu.mine) stack.push([nr, nc]);
+            });
+          }
+        }
+
+        if (revealedCount === rows * cols - mineTotal) win();
+      }
+
+      function toggleFlagAt(r, c) {
+        if (gameOver) return;
+        const cell = grid[r][c];
+        if (!cell || cell.revealed) return;
+        cell.flagged = !cell.flagged;
+        flags += cell.flagged ? 1 : -1;
+        drawCell(cell);
+        updateMineCount();
+      }
+
+      function chordAt(r, c) {
+        if (gameOver) return;
+        const cell = grid[r][c];
+        if (!cell || !cell.revealed || cell.adj === 0) return;
+
+        const nb = neighbors(r, c);
+        let flaggedAround = 0;
+        nb.forEach(([nr, nc]) => {
+          if (grid[nr][nc].flagged) flaggedAround++;
+        });
+        if (flaggedAround !== cell.adj) return;
+
+        for (let i = 0; i < nb.length; i++) {
+          const nu = grid[nb[i][0]][nb[i][1]];
+          if (!nu.flagged && !nu.revealed) revealAt(nb[i][0], nb[i][1]);
+          if (gameOver) break;
+        }
+      }
+
+      function lose() {
+        gameOver = true;
+        won = false;
+        stopTimer();
+        setFace("😵");
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const cell = grid[r][c];
+            if (cell.mine && !cell.revealed && !cell.flagged) {
+              cell.el.className = "cell revealed";
+              cell.el.textContent = "💣";
+            } else if (!cell.mine && cell.flagged) {
+              cell.el.className = "cell revealed wrong";
+              cell.el.textContent = "❌";
+            }
+          }
+        }
+        showBanner("💥 지뢰를 밟았어요! 다시 도전해 보세요.", "danger");
+      }
+
+      function win() {
+        gameOver = true;
+        won = true;
+        stopTimer();
+        setFace("😎");
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const cell = grid[r][c];
+            if (cell.mine && !cell.flagged) {
+              cell.flagged = true;
+              flags++;
+              drawCell(cell);
+            }
+          }
+        }
+        updateMineCount();
+
+        const time = Math.max(1, timerSec);
+        const prev = bestTime(diff.key);
+        const isNew = prev === null || time < prev;
+
+        if (isNew) {
+          localRecords[diff.key] = time;
+          saveLocalRecords();
+          if (mode === "firestore" && remoteAddRecord) {
+            remoteAddRecord({ difficulty: diff.key, time: time }).catch((err) => {
+              console.error("기록 저장 실패:", err);
+            });
+          }
+          showBanner("🎉 클리어! " + time + "초 · 신기록이에요! 🏆", "success");
+        } else {
+          showBanner("🎉 클리어! " + time + "초 (최고 기록 " + prev + "초)", "success");
+        }
+        renderRecords();
+      }
+
+      function newGame() {
+        stopTimer();
+        timerSec = 0;
+        updateTimer();
+
+        flags = 0;
+        revealedCount = 0;
+        firstClickDone = false;
+        gameOver = false;
+        won = false;
+        hideBanner();
+        setFace("😊");
+
+        rows = diff.rows;
+        cols = diff.cols;
+        mineTotal = diff.mines;
+
+        buildGrid();
+        updateMineCount();
+        renderRecords();
+        fitBoard();
+      }
+
+      // ---------- zoom & pan ----------
+      function clamp(v, a, b) {
+        return Math.min(b, Math.max(a, v));
+      }
+
+      function applyTransform() {
+        stage.style.transform = "translate(" + tx + "px, " + ty + "px) scale(" + zoom + ")";
+        zoomPctBtn.textContent = Math.round(zoom * 100) + "%";
+      }
+
+      function clampPan() {
+        const vw = viewport.clientWidth;
+        const vh = viewport.clientHeight;
+        const bw = (cols * CELL + BOARD_PAD * 2) * zoom;
+        const bh = (rows * CELL + BOARD_PAD * 2) * zoom;
+        const m = 70;
+        tx = clamp(tx, m - bw, vw - m);
+        ty = clamp(ty, m - bh, vh - m);
+      }
+
+      function fitBoard() {
+        const vw = viewport.clientWidth;
+        const vh = viewport.clientHeight;
+        if (!vw || !vh) return;
+        const bw = cols * CELL + BOARD_PAD * 2;
+        const bh = rows * CELL + BOARD_PAD * 2;
+        const pad = 10;
+        const fit = Math.min((vw - pad * 2) / bw, (vh - pad * 2) / bh);
+        zoom = clamp(fit, MIN_ZOOM, MAX_ZOOM);
+        tx = (vw - bw * zoom) / 2;
+        ty = (vh - bh * zoom) / 2;
+        applyTransform();
+      }
+
+      function zoomAt(clientX, clientY, newZoom) {
+        const rect = viewport.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+        const nz = clamp(newZoom, MIN_ZOOM, MAX_ZOOM);
+        const bx = (px - tx) / zoom;
+        const by = (py - ty) / zoom;
+        zoom = nz;
+        tx = px - bx * zoom;
+        ty = py - by * zoom;
+        clampPan();
+        applyTransform();
+      }
+
+      function zoomAtCenter(factor) {
+        const rect = viewport.getBoundingClientRect();
+        zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, zoom * factor);
+      }
+
+      function zoomToCenterValue(value) {
+        const rect = viewport.getBoundingClientRect();
+        zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, value);
+      }
+
+      zoomInBtn.addEventListener("click", () => zoomAtCenter(1.25));
+      zoomOutBtn.addEventListener("click", () => zoomAtCenter(1 / 1.25));
+      zoomPctBtn.addEventListener("click", () => zoomToCenterValue(1));
+      zoomFitBtn.addEventListener("click", fitBoard);
+
+      viewport.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+          zoomAt(e.clientX, e.clientY, zoom * factor);
+        },
+        { passive: false }
+      );
+
+      // ---------- pointer gestures: tap / long-press / drag-pan / pinch-zoom ----------
+      const pointers = new Map();
+      let tap = null;
+      let pinch = null;
+
+      function dist(a, b) {
+        return Math.hypot(a.x - b.x, a.y - b.y);
+      }
+
+      function midpoint(a, b) {
+        return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      }
+
+      function handleCellTap(cellEl) {
+        const r = Number(cellEl.dataset.r);
+        const c = Number(cellEl.dataset.c);
+        const cell = grid[r] && grid[r][c];
+        if (!cell) return;
+
+        if (cell.revealed) {
+          if (!flagMode) chordAt(r, c);
+          return;
+        }
+        if (flagMode) {
+          toggleFlagAt(r, c);
+        } else {
+          revealAt(r, c);
+        }
+      }
+
+      viewport.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        try {
+          viewport.setPointerCapture(e.pointerId);
+        } catch (err) {}
+
+        if (pointers.size === 1) {
+          const target = e.target;
+          const cellEl = target && target.closest ? target.closest(".cell") : null;
+          const current = {
+            id: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            lastX: e.clientX,
+            lastY: e.clientY,
+            moved: false,
+            cellEl: cellEl,
+            longFired: false,
+            longTimer: null
+          };
+          if (cellEl) {
+            current.longTimer = setTimeout(() => {
+              if (tap && tap.id === current.id && !tap.moved && !tap.longFired) {
+                tap.longFired = true;
+                const r = Number(cellEl.dataset.r);
+                const c = Number(cellEl.dataset.c);
+                toggleFlagAt(r, c);
+                try {
+                  if (navigator.vibrate) navigator.vibrate(25);
+                } catch (err) {}
+              }
+            }, 450);
+          }
+          tap = current;
+          viewport.classList.add("grabbing");
+        } else if (pointers.size === 2) {
+          if (tap) {
+            clearTimeout(tap.longTimer);
+            tap = null;
+          }
+          const pts = Array.from(pointers.values());
+          pinch = {
+            startDist: Math.max(1, dist(pts[0], pts[1])),
+            startZoom: zoom,
+            startMid: midpoint(pts[0], pts[1]),
+            startTx: tx,
+            startTy: ty
+          };
+          viewport.classList.add("grabbing");
+        }
+      });
+
+      viewport.addEventListener("pointermove", (e) => {
+        if (!pointers.has(e.pointerId)) return;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (pointers.size === 1 && tap && tap.id === e.pointerId) {
+          const dx = e.clientX - tap.lastX;
+          const dy = e.clientY - tap.lastY;
+
+          if (!tap.moved) {
+            const total = Math.hypot(e.clientX - tap.startX, e.clientY - tap.startY);
+            if (total > 8) {
+              tap.moved = true;
+              clearTimeout(tap.longTimer);
+            }
+          }
+
+          if (tap.moved) {
+            tx += dx;
+            ty += dy;
+            clampPan();
+            applyTransform();
+          }
+
+          tap.lastX = e.clientX;
+          tap.lastY = e.clientY;
+        } else if (pointers.size === 2 && pinch) {
+          const pts = Array.from(pointers.values());
+          const d = Math.max(1, dist(pts[0], pts[1]));
+          const mid = midpoint(pts[0], pts[1]);
+          const rect = viewport.getBoundingClientRect();
+
+          const nz = clamp(pinch.startZoom * (d / pinch.startDist), MIN_ZOOM, MAX_ZOOM);
+          const bx = (pinch.startMid.x - rect.left - pinch.startTx) / pinch.startZoom;
+          const by = (pinch.startMid.y - rect.top - pinch.startTy) / pinch.startZoom;
+
+          zoom = nz;
+          tx = mid.x - rect.left - bx * zoom;
+          ty = mid.y - rect.top - by * zoom;
+          clampPan();
+          applyTransform();
+        }
+      });
+
+      function endPointer(e) {
+        if (!pointers.has(e.pointerId)) return;
+        pointers.delete(e.pointerId);
+
+        if (pointers.size < 2) pinch = null;
+
+        if (tap && tap.id === e.pointerId) {
+          clearTimeout(tap.longTimer);
+          if (e.type === "pointerup" && !tap.moved && !tap.longFired && tap.cellEl) {
+            handleCellTap(tap.cellEl);
+          }
+          tap = null;
+        }
+
+        if (pointers.size === 0) viewport.classList.remove("grabbing");
+      }
+
+      viewport.addEventListener("pointerup", endPointer);
+      viewport.addEventListener("pointercancel", endPointer);
+
+      viewport.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        const target = e.target;
+        const cellEl = target && target.closest ? target.closest(".cell") : null;
+        if (!cellEl) return;
+
+        const r = Number(cellEl.dataset.r);
+        const c = Number(cellEl.dataset.c);
+        const cell = grid[r] && grid[r][c];
+        if (!cell) return;
+
+        if (cell.revealed) {
+          chordAt(r, c);
+        } else {
+          toggleFlagAt(r, c);
+        }
+      });
+
+      // ---------- UI controls ----------
+      document.querySelectorAll(".diff-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-diff");
+          if (!DIFFS[key] || key === diff.key) return;
+          document.querySelectorAll(".diff-btn").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          diff = DIFFS[key];
+          newGame();
+        });
+      });
+
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          flagMode = btn.getAttribute("data-mode") === "flag";
+          document.querySelectorAll(".mode-btn").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+        });
+      });
+
+      faceBtn.addEventListener("click", newGame);
+
+      window.addEventListener("resize", () => {
+        clampPan();
+        applyTransform();
+      });
+
+      // ---------- interface used by Firebase module script ----------
+      window.MinesApp = {
+        setAddRecord(fn) {
+          remoteAddRecord = fn;
+        },
+        setRecords(best) {
+          remoteRecords = best || {};
+          mode = "firestore";
+          updateConnectionUi();
+          renderRecords();
+        },
+        fallback() {
+          if (mode === "firestore") return;
+          mode = "local";
+          updateConnectionUi();
+          renderRecords();
+        },
+        connectionLost() {
+          offlineNotice.textContent =
+            "⚠️ Firebase와의 실시간 연결이 끊겼어요. 연결이 돌아오면 자동으로 다시 동기화됩니다.";
+          offlineNotice.classList.remove("hide");
+        },
+        currentMode() {
+          return mode;
+        }
+      };
+
+      updateConnectionUi();
+      renderRecords();
+      newGame();
+
+      setTimeout(() => {
+        if (mode === "connecting") window.MinesApp.fallback();
+      }, 8000);
+    })();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      onSnapshot,
+      addDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyACMySbz56uUDw3SWRBtZEYjYGuEWyIwWY",
+      authDomain: "jjonng-hub.firebaseapp.com",
+      projectId: "jjonng-hub",
+      storageBucket: "jjonng-hub.firebasestorage.app",
+      messagingSenderId: "740774232504",
+      appId: "1:740774232504:web:13c3272ec1ac7fe06dcf4d"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      window.MinesApp.setAddRecord((rec) =>
+        addDoc(collection(db, "minesweeper_records"), {
+          difficulty: rec.difficulty,
+          time: rec.time,
+          createdAt: serverTimestamp()
+        })
+      );
+
+      onSnapshot(
+        collection(db, "minesweeper_records"),
+        (snap) => {
+          const best = {};
+          snap.forEach((d) => {
+            const data = d.data() || {};
+            const key = data.difficulty;
+            const time = Number(data.time);
+            if (key && isFinite(time) && time > 0) {
+              if (typeof best[key] !== "number" || time < best[key]) best[key] = time;
+            }
+          });
+          window.MinesApp.setRecords(best);
+        },
+        (err) => {
+          console.error("minesweeper_records snapshot error:", err);
+          if (window.MinesApp.currentMode() !== "firestore") {
+            window.MinesApp.fallback();
+          } else {
+            window.MinesApp.connectionLost();
+          }
+        }
+      );
+    } catch (err) {
+      console.error("Firebase init error:", err);
+      window.MinesApp.fallback();
+    }
+  </script>
+</body>
+</html>
